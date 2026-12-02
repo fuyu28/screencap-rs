@@ -94,19 +94,19 @@ pub fn crop_image_in_place(crop_screen_rect: Rect, img: &mut ImageBuffer) -> Res
     let nw = c.width();
     let nh = c.height();
 
-    let mut out = Vec::with_capacity((nw as usize) * (nh as usize) * 4);
+    let row_bytes = nw as usize * 4;
     for y in 0..nh as usize {
         let src_start = (y0 + y) * (img.row_pitch as usize) + x0 * 4;
-        let src = &img.bgra[src_start..src_start + (nw as usize) * 4];
-        out.extend_from_slice(src);
+        img.bgra
+            .copy_within(src_start..src_start + row_bytes, y * row_bytes);
     }
+    img.bgra.truncate(nh as usize * row_bytes);
 
     img.width = nw;
     img.height = nh;
     img.row_pitch = nw * 4;
     img.origin_x = c.left;
     img.origin_y = c.top;
-    img.bgra = out;
     Ok(())
 }
 

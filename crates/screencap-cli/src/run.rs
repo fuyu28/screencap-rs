@@ -474,10 +474,6 @@ fn run_cap(parsed: &ParsedArgs, logger: &Logger, dpi_applied: &str) -> RunResult
 
         let mut img = capture_with_retry(parsed, &ctx, logger)?;
 
-        if parsed.cap.force_alpha_255 {
-            force_alpha_opaque(&mut img);
-        }
-
         let img_rect = Rect {
             left: img.origin_x,
             top: img.origin_y,
@@ -495,6 +491,10 @@ fn run_cap(parsed: &ParsedArgs, logger: &Logger, dpi_applied: &str) -> RunResult
         )?;
 
         crop_image_in_place(crop_rect, &mut img)?;
+
+        if parsed.cap.force_alpha_255 {
+            force_alpha_opaque(&mut img);
+        }
 
         let stats = compute_image_stats(&img);
         logger.log(
